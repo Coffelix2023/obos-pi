@@ -3,6 +3,7 @@ import type {
   ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
 import { formatStatusBar } from "../src/status-bar.ts";
+import { formatStatusWidget } from "../src/status-widget.ts";
 import type { ObosStatus } from "../src/contracts.ts";
 
 const COMMANDS = {
@@ -22,6 +23,16 @@ export default function obosExtension(pi: ExtensionAPI): void {
 
   function updateStatus(ctx: ExtensionContext): void {
     ctx.ui.setStatus("obos", ctx.ui.theme.fg("muted", formatStatusBar(status)));
+    const widgetLines = formatStatusWidget(status);
+    if (widgetLines.length > 0) {
+      ctx.ui.setWidget(
+        "obos-widget",
+        widgetLines.map((line) => ctx.ui.theme.fg("muted", line)),
+        { placement: "belowEditor" },
+      );
+    } else {
+      ctx.ui.setWidget("obos-widget", undefined, { placement: "belowEditor" });
+    }
   }
 
   pi.on("session_start", (_event, ctx) => {
